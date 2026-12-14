@@ -36,9 +36,11 @@
   }
 
   function xIntentUrl() {
-    var text = shareTitle();
+    var bar = document.querySelector('.share-bar-title');
+    var short = bar ? bar.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (!short) short = shareTitle().split(' | ')[0].trim();
     var summary = shareSummary();
-    var body = summary ? text + ' — ' + summary : text;
+    var body = summary ? short + ' — ' + summary : short;
     return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(body) +
       '&url=' + encodeURIComponent(pageUrl());
   }
