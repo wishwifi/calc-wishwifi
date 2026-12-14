@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>적립식 복리·퇴직금 계산기 | 월 적립 투자와 근속연수 퇴직금</title>
+<meta name="description" content="매달 적립하는 투자금의 복리 결과와 근속연수·월평균급여 기준 예상 퇴직금을 계산합니다. 기간별 자산 표와 DC형 적립액도 함께 보여줍니다.">
+<link rel="canonical" href="https://calc.wishwifi.com/savings.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0f2350">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="위시 와이파이 계산기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="적립식 복리·퇴직금 계산기 | 월 적립 투자와 근속연수 퇴직금">
+<meta property="og:description" content="매달 적립하는 투자금의 복리 결과와 근속연수·월평균급여 기준 예상 퇴직금을 계산합니다. 기간별 자산 표와 DC형 적립액도 함께 보여줍니다.">
+<meta property="og:url" content="https://calc.wishwifi.com/savings.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="적립식 복리·퇴직금 계산기 | 월 적립 투자와 근속연수 퇴직금">
+<meta name="twitter:description" content="매달 적립하는 투자금의 복리 결과와 근속연수·월평균급여 기준 예상 퇴직금을 계산합니다. 기간별 자산 표와 DC형 적립액도 함께 보여줍니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AE%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8530756154544319" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "적립식 복리·퇴직금 계산기", "description": "적립식 복리 투자 결과와 퇴직금을 계산하는 무료 계산기", "url": "https://calc.wishwifi.com/savings.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "ko", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "위시 와이파이", "url": "https://www.wishwifi.com/"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "복리 계산은 월 복리인가요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 매달 같은 금액을 적립하고 월 단위로 복리 계산했습니다(기말 납입). 실제 금융상품은 일 복리·연 복리 등 계산 방식이 다를 수 있어 결과에 차이가 날 수 있습니다."}}, {"@type": "Question", "name": "수익률은 세전인가요?", "acceptedAnswer": {"@type": "Answer", "text": "세전입니다. 이자·배당소득세 15.4%, 펀드·ETF 운용 보수, 해외주식 양도소득세 등은 반영하지 않았습니다. 실제 수익은 이보다 적습니다."}}, {"@type": "Question", "name": "퇴직금은 1년 미만 근무해도 받나요?", "acceptedAnswer": {"@type": "Answer", "text": "계속 근로기간이 1년 이상이어야 합니다. 수습기간도 근로계약 기간에 포함되며, 1년 미만이면 원칙적으로 퇴직금이 발생하지 않습니다."}}, {"@type": "Question", "name": "DC형과 DB형은 무엇이 다른가요?", "acceptedAnswer": {"@type": "Answer", "text": "DB형은 퇴직 시점의 임금과 근속연수로 퇴직금이 정해지고, DC형은 매년 임금총액의 1/12을 적립해 운용 결과에 따라 퇴직금이 달라집니다. DC형은 운용 손실 위험이 있는 대신 수익을 낼 수도 있습니다."}}, {"@type": "Question", "name": "퇴직금 중간정산이 가능한가요?", "acceptedAnswer": {"@type": "Answer", "text": "무주택자의 주택 구입, 전세보증금 마련, 6개월 이상 요양 등 법정 사유에 해당할 때만 가능합니다. 사유 없이 중간정산한 경우 퇴직금 산정 시 불이익이 생길 수 있습니다."}}, {"@type": "Question", "name": "퇴직소득세는 얼마나 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "근속연수 공제와 환산급여 공제를 적용해 일반 소득세보다 낮은 세율로 계산됩니다. 퇴직금을 IRP로 받으면 과세가 미뤄지고, 연금으로 나눠 받으면 연금소득세로 줄어듭니다."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 바로가기</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">🧮</span>
+      <span class="brand-text"><b>위시 와이파이 계산기</b><span>calc.wishwifi.com</span></span>
+    </a>
+    <nav class="site-nav" aria-label="계산기 목록"><a href="loan.html">대출·DSR</a><a href="tax.html">연말정산</a><a href="salary.html">실수령액</a><a href="savings.html" aria-current="page">복리·퇴직금</a></nav>
+  </div>
+</header>
+<main id="main"><section class="hero compact"><div class="hero-inner">
+  <span class="eyebrow"><span class="dot"></span>적립식 복리 · 퇴직금 한 번에</span>
+  <h1>적립식 복리·퇴직금 계산기</h1>
+  <p class="lede">매달 적립하는 투자금이 기간과 수익률에 따라 얼마가 되는지, 근속연수에 따른 퇴직금은 얼마인지 계산합니다.</p>
+</div></section>
+<div class="wrap">
+<div class="ad-slot"><div class="ad-label">광고</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8530756154544319" data-ad-slot="7372049826" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+<section class="section"><div class="calc-grid"><form id="savings-form" class="card form-card" novalidate>
+  <h2 class="mt-0" style="font-size:1.15rem;margin:0 0 16px">적립식 투자 조건</h2>
+  <div class="field"><label for="sav-monthly">월 투자금</label><div class="input-affix"><input type="number" id="sav-monthly" value="50" inputmode="numeric" min="0" max="10000" step="10"><span class="unit">만원</span></div></div>
+  <div class="field"><label for="sav-rate">연 기대수익률</label><div class="input-affix"><input type="number" id="sav-rate" value="5" inputmode="numeric" min="0" max="30" step="0.5"><span class="unit">%</span></div></div>
+  <div class="field"><label for="sav-years">투자기간</label><div class="input-affix"><input type="number" id="sav-years" value="20" inputmode="numeric" min="1" max="60" step="1"><span class="unit">년</span></div></div>
+  <button class="btn" type="submit">복리 결과 계산하기</button>
+  <p class="result-note">매달 같은 금액을 적립하고 월 단위로 복리 계산(기말 납입)했습니다. 세전 기준입니다.</p>
+</form><div class="card result-card" aria-live="polite">
+  <div class="result-head"><span class="label">최종 자산 (세전)</span><span class="badge ok" id="res-multiple">—</span></div>
+  <p class="result-main" id="res-fv">—</p>
+  <p class="result-sub" id="res-months">—</p>
+  <dl>
+    <div class="kv"><dt>납입 원금</dt><dd id="res-paid">—</dd></div>
+    <div class="kv"><dt>수익금</dt><dd id="res-gain" class="pos">—</dd></div>
+    <div class="kv"><dt>원금 대비 수익률</dt><dd id="res-gain-ratio">—</dd></div>
+  </dl>
+  <h3 style="font-size:.9rem;margin:18px 0 8px">기간별 자산</h3>
+  <div class="table-wrap"><table class="data" style="min-width:380px">
+    <thead><tr><th>기간</th><th class="num">납입 원금</th><th class="num">최종 자산</th><th class="num">수익</th></tr></thead>
+    <tbody id="sav-table-body"></tbody>
+  </table></div>
+</div></div></section>
+<div class="share-bar" data-share-bar>
+  <div class="share-bar-copy">
+    <p class="share-bar-title">적립식 복리·퇴직금 계산기</p>
+    <p class="share-bar-sub">매달 적립하면 얼마가 되는지, 내 퇴직금은 얼마인지 바로 계산해 보세요.</p>
+  </div>
+  <div class="share-bar-actions">
+    <button type="button" class="share-btn primary" data-share="native" aria-label="카카오톡이나 모바일 공유 창으로 보내기"><span class="share-ico" aria-hidden="true">💬</span>카카오톡 공유</button>
+    <button type="button" class="share-btn" data-share="copy" aria-label="이 페이지 링크 복사"><span class="share-ico" aria-hidden="true">🔗</span>링크 복사</button>
+    <a class="share-btn" data-share="x" href="https://twitter.com/intent/tweet?text=%EC%A0%81%EB%A6%BD%EC%8B%9D%20%EB%B3%B5%EB%A6%AC%C2%B7%ED%87%B4%EC%A7%81%EA%B8%88%20%EA%B3%84%EC%82%B0%EA%B8%B0&amp;url=https%3A%2F%2Fcalc.wishwifi.com%2Fsavings.html" target="_blank" rel="noopener noreferrer" aria-label="X(트위터)로 공유"><span class="share-ico" aria-hidden="true">𝕏</span>X 공유</a>
+  </div>
+</div>
+<form id="severance-form" class="card form-card" novalidate>
+  <h2 class="mt-0" style="font-size:1.15rem;margin:0 0 16px">퇴직금 조건</h2>
+  <div class="field"><label for="sev-salary">월평균급여 (세전)</label><div class="input-affix"><input type="number" id="sev-salary" value="300" inputmode="numeric" min="0" max="10000" step="10"><span class="unit">만원</span></div></div>
+  <div class="field-row">
+    <div class="field"><label for="sev-years">근속연수</label><div class="input-affix"><input type="number" id="sev-years" value="10" inputmode="numeric" min="0" max="60" step="1"><span class="unit">년</span></div></div>
+    <div class="field"><label for="sev-months">추가 근속개월</label><div class="input-affix"><input type="number" id="sev-months" value="0" inputmode="numeric" min="0" max="11" step="1"><span class="unit">개월</span></div></div>
+  </div>
+  <button class="btn" type="submit">퇴직금 계산하기</button>
+  <p class="result-note">퇴직금은 계속 근로기간 1년 이상일 때 발생합니다. 퇴직소득세는 별도입니다.</p>
+</form>
+<div class="card result-card" aria-live="polite">
+  <div class="result-head"><span class="label">예상 퇴직금 (세전)</span></div>
+  <p class="result-main" id="res-sev">—</p>
+  <p class="result-sub" id="res-sev-years">—</p>
+  <dl>
+    <div class="kv"><dt>1일 평균임금(환산)</dt><dd id="res-sev-daily">—</dd></div>
+    <div class="kv"><dt>30일분 평균임금</dt><dd id="res-sev-30">—</dd></div>
+    <div class="kv"><dt>DC형 연간 적립액</dt><dd id="res-sev-dc">—</dd></div>
+  </dl>
+  <p class="note" id="res-sev-note"></p>
+</div>
+<div class="ad-slot"><div class="ad-label">광고</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8530756154544319" data-ad-slot="7372049826" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>
+<section class="section prose" id="guide">
+  <h2>적립식 복리는 왜 후반에 커지나요</h2>
+  <p>적립식 투자는 매달 넣은 원금에 수익이 붙고, 그 수익이 다시 원금이 되어 다음 수익을 만듭니다. 그래서 초반에는 원금이 대부분이지만, 기간이 길어질수록 <b>수익이 수익을 낳는 구간</b>이 넓어집니다. 매달 50만원을 연 5%로 20년 적립하면 원금 1억 2,000만원이 약 2억 550만원이 됩니다.</p>
+  <div class="table-wrap"><table class="data"><caption>매달 50만원 · 연 5% · 월 복리(기말 납입) 기준</caption><thead><tr><th>기간</th><th class="num">납입 원금</th><th class="num">최종 자산</th><th class="num">수익</th></tr></thead><tbody><tr><td>5년</td><td class="num">30,000,000원</td><td class="num">34,003,041원</td><td class="num">4,003,041원</td></tr><tr><td>10년</td><td class="num">60,000,000원</td><td class="num">77,641,140원</td><td class="num">17,641,140원</td></tr><tr><td>20년</td><td class="num">120,000,000원</td><td class="num">205,516,834원</td><td class="num">85,516,834원</td></tr><tr><td>30년</td><td class="num">180,000,000원</td><td class="num">416,129,318원</td><td class="num">236,129,318원</td></tr></tbody></table></div>
+  <p>같은 조건에서 10년과 20년을 비교하면 납입 원금은 2배가 되지만 최종 자산은 2.6배 이상이 됩니다. 기간이 길수록 복리 효과가 커진다는 뜻입니다.</p>
+
+  <h2>수익률 1%p의 차이</h2>
+  <p>기대수익률이 1%p 높아지면 10년 적립에서도 결과가 눈에 띄게 달라집니다. 다만 높은 기대수익률은 그만큼 변동성과 손실 위험을 동반합니다.</p>
+  <div class="table-wrap"><table class="data"><caption>매달 50만원 · 10년 적립 기준</caption><thead><tr><th>연 기대수익률</th><th class="num">최종 자산</th><th class="num">수익</th></tr></thead><tbody><tr><td>연 3%</td><td class="num">69,870,709원</td><td class="num">9,870,709원</td></tr><tr><td>연 5%</td><td class="num">77,641,140원</td><td class="num">17,641,140원</td></tr><tr><td>연 7%</td><td class="num">86,542,404원</td><td class="num">26,542,404원</td></tr><tr><td>연 10%</td><td class="num">102,422,489원</td><td class="num">42,422,489원</td></tr></tbody></table></div>
+
+  <h2>퇴직금은 이렇게 계산됩니다</h2>
+  <p>퇴직금 = <b>1일 평균임금 × 30일 × (총 근속일수 ÷ 365)</b>입니다. 1일 평균임금은 퇴직 직전 3개월 동안 지급된 임금총액을 그 기간의 총일수로 나눈 값으로, 정기상여금과 연차수당도 포함됩니다. 그래서 월 기본급이 같아도 상여가 많았던 해에 퇴직하면 퇴직금이 더 많아집니다.</p>
+  <div class="table-wrap"><table class="data"><caption>월평균급여 300만원 기준(세전, 퇴직소득세 제외)</caption><thead><tr><th>근속기간</th><th class="num">환산 근속연수</th><th class="num">예상 퇴직금</th></tr></thead><tbody><tr><td>1년</td><td class="num">1.0년</td><td class="num">3,000,000원</td></tr><tr><td>3년</td><td class="num">3.0년</td><td class="num">9,000,000원</td></tr><tr><td>5년</td><td class="num">5.0년</td><td class="num">15,000,000원</td></tr><tr><td>10년</td><td class="num">10.0년</td><td class="num">30,000,000원</td></tr><tr><td>15년 6개월</td><td class="num">15.5년</td><td class="num">46,500,000원</td></tr><tr><td>20년</td><td class="num">20.0년</td><td class="num">60,000,000원</td></tr></tbody></table></div>
+  <p>계산기는 월평균급여를 1일 평균임금의 30배로 가정해 근속연수에 비례하도록 계산했습니다. 실제 퇴직금은 상여·수당 포함 여부에 따라 이보다 많을 수 있습니다.</p>
+
+  <h2>DC형 퇴직연금이라면</h2>
+  <p>DC형(확정기여형)은 회사가 매년 <b>연간 임금총액의 1/12</b>을 근로자 계좌에 넣습니다. 월평균급여 300만원이면 1년에 300만원가량이 적립되고, 운용 성과에 따라 퇴직금이 달라집니다. DB형보다 퇴직금이 적을 수도, 많을 수도 있습니다.</p>
+
+  <h2>퇴직금과 세금</h2>
+  <p>퇴직금은 퇴직소득세로 분리 과세됩니다. 근속연수 공제(5년 이하 연 100만원, 10년 이하 200만원, 20년 이하 250만원, 20년 초과 300만원)와 환산급여 공제를 적용해 일반 근로소득보다 낮은 세율로 계산합니다. 퇴직금을 IRP로 이전하면 당장 세금을 내지 않고, 연금으로 받을 때 연금소득세(3.3~5.5%)로 낮춰 낼 수 있습니다.</p>
+</section>
+</div></main><footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><span class="brand-mark" aria-hidden="true">🧮</span> 위시 와이파이 계산기</div>
+        <p>돈에 관한 숫자를 직접 확인할 수 있도록 만든 무료 계산기 모음입니다. 2026년 공시·고시 요율을 반영하고, 모든 결과는 참고용 추정치임을 밝힙니다.</p>
+        <p><a href="https://www.wishwifi.com/" target="_blank" rel="noopener">위시 와이파이 블로그에서 더 보기 →</a></p>
+      </div>
+      <div>
+        <h4>계산기</h4>
+        <ul>
+          <li><a href="loan.html">주담대·DSR·대출이자</a></li>
+          <li><a href="tax.html">연말정산 연금저축·IRP</a></li>
+          <li><a href="salary.html">연봉·월급 실수령액</a></li>
+          <li><a href="savings.html">적립식 복리·퇴직금</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>안내</h4>
+        <ul>
+          <li><a href="index.html#about">사이트 소개</a></li>
+          <li><a href="privacy.html">개인정보처리방침</a></li>
+          <li><a href="index.html#rates">2026년 기준 요율</a></li>
+          <li><a href="https://www.wishwifi.com/" target="_blank" rel="noopener">블로그 (wishwifi.com)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>본 사이트의 계산 결과는 입력값과 공개된 요율·세법을 바탕으로 한 참고용 추정치입니다. 금융기관의 대출 심사, 국세청의 세액 결정, 근로복지공단의 급여 결정과 다를 수 있으므로 대출·투자·세무 결정 전에는 반드시 해당 기관에 확인하시기 바랍니다.</p>
+      <p>요율·세법 기준 확인일: 2026년 12월 11일 · © 2026 calc.wishwifi.com · 운영: 위시 와이파이 (wishwifi.com) · 문의: 블로그 댓글</p>
+    </div>
+  </div>
+</footer>
+<script src="assets/app.js" defer></script>
+<script src="assets/share.js" defer></script>
+</body>
+</html>
