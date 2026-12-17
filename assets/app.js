@@ -424,6 +424,395 @@
   }
 
   /* ============================================================
+     5) 2027 연말정산 달라진 공제 (2026년 귀속 · 2027년 1~2월 정산)
+     ============================================================ */
+
+  function yearEndTax(inp) {
+    inp = inp || {};
+    var gross = Math.max(0, inp.gross || 0);                // 총급여 (만원)
+    var rentSelf = Math.max(0, inp.rentSelf || 0);           // 내 월세 (연, 만원)
+    var rentSpouse = Math.max(0, inp.rentSpouse || 0);       // 배우자 월세 (연, 만원)
+    var spouseGross = Math.max(0, inp.spouseGross || 0);     // 배우자 총급여 (만원)
+    var academy = Math.max(0, inp.academy || 0);             // 예체능 학원비 (연, 만원)
+    var schoolEdu = Math.max(0, inp.schoolEdu || 0);         // 학교 교육비 (연, 만원)
+    var children = Math.max(0, Math.round(inp.children || 0));
+    var parentalMonthly = Math.max(0, inp.parentalMonthly || 0);
+    var parentalMonths = Math.max(0, Math.round(inp.parentalMonths || 0));
+    var hometown = Math.max(0, inp.hometown || 0);           // 고향사랑기부금 (연, 만원)
+
+    // ── 월세 세액공제: 주말부부 각자 공제, 부부 합산 연 1,000만원 한도
+    var RENT_CAP = 1000;
+    var rentRateSelf = gross <= 5500 ? 0.17 : (gross <= 8000 ? 0.15 : 0);
+    var rentRateSpouse = spouseGross <= 5500 ? 0.17 : (spouseGross <= 8000 ? 0.15 : 0);
+    var ownRent = Math.min(rentSelf, RENT_CAP);
+    var couple = rentSpouse > 0;
+    var spouseRent = 0;
+    if (couple) {
+      var excessRent = Math.max(0, ownRent + rentSpouse - RENT_CAP);   // 초과분은 배우자 몫에서 차감
+      spouseRent = Math.max(0, rentSpouse - excessRent);
+    }
+    var ownRentApplied = (gross > 0 && gross <= 8000) ? ownRent : 0;
+    var spouseRentApplied = (couple && spouseGross > 0 && spouseGross <= 8000) ? spouseRent : 0;
+    var rentCreditSelf = ownRentApplied * WON * rentRateSelf;
+    var rentCreditSpouse = spouseRentApplied * WON * rentRateSpouse;
+    var rentCredit = rentCreditSelf + rentCreditSpouse;
+
+    // ── 교육비 세액공제: 초등 1~2학년(만 9세 미만) 예체능 학원비 15%, 학교 교육비와 합산 1명당 연 300만원
+    var EDU_CAP = 300;
+    var eduRoom = Math.max(0, EDU_CAP - schoolEdu);
+    var academyApplied = Math.min(academy, eduRoom);
+    var academyCredit = academyApplied * WON * 0.15;
+    var eduTotal = Math.min(EDU_CAP, schoolEdu + academy);
+
+    // ── 자녀 세액공제: 첫째 25만 · 둘째 30만 · 셋째부터 1명당 40만
+    var childCredit;
+    if (children <= 0) childCredit = 0;
+    else if (children === 1) childCredit = 250000;
+    else childCredit = 250000 + 300000 + (children - 2) * 400000;
+
+    // ── 육아휴직수당: 고용보험 급여는 전액 비과세, 사립학교 사무직원 등 수당은 기간별 한도(1~3월 250·4~6월 200·7월~ 160)
+    var parentalLimit = 0;
+    for (var m = 1; m <= parentalMonths; m++) {
+      parentalLimit += (m <= 3 ? 250 : (m <= 6 ? 200 : 160));
+    }
+    var parentalPaid = parentalMonthly * parentalMonths;
+    var parentalExcess = Math.max(0, parentalPaid - parentalLimit);
+
+    // ── 고향사랑기부금: 10만 이하 100/110, 10만 초과~20만 40%, 20만 초과 15% (지방소득세 10% 별도)
+    var homeApplied = Math.min(hometown, 2000);
+    var homeWon = homeApplied * WON;
+    var homeIncome;
+    if (homeWon <= 100000) homeIncome = homeWon * 100 / 110;
+    else if (homeWon <= 200000) homeIncome = 100000 * 100 / 110 + (homeWon - 100000) * 0.40;
+    else homeIncome = 100000 * 100 / 110 + 100000 * 0.40 + (homeWon - 200000) * 0.15;
+    var homeLocal = homeIncome * 0.10;
+    var homeCredit = homeIncome + homeLocal;
+
+    return {
+      gross: gross, rentSelf: rentSelf, rentSpouse: rentSpouse, spouseGross: spouseGross,
+      academy: academy, schoolEdu: schoolEdu,
+      rentRateSelf: rentRateSelf, rentRateSpouse: rentRateSpouse, couple: couple,
+      ownRentApplied: ownRentApplied, spouseRentApplied: spouseRentApplied,
+      rentCreditSelf: rentCreditSelf, rentCreditSpouse: rentCreditSpouse, rentCredit: rentCredit,
+      eduRoom: eduRoom, academyApplied: academyApplied, academyCredit: academyCredit, eduTotal: eduTotal,
+      children: children, childCredit: childCredit,
+      parentalLimit: parentalLimit, parentalPaid: parentalPaid, parentalExcess: parentalExcess,
+      homeApplied: homeApplied, homeIncome: homeIncome, homeLocal: homeLocal, homeCredit: homeCredit,
+      totalCredit: rentCredit + academyCredit + childCredit + homeCredit
+    };
+  }
+
+  function initYearEndTax() {
+    var form = $('ye-form');
+    if (!form) return;
+
+    function calc() {
+      var r = yearEndTax({
+        gross: num($('ye-gross')),
+        rentSelf: num($('ye-rent-self')),
+        rentSpouse: num($('ye-rent-spouse')),
+        spouseGross: num($('ye-spouse-gross'), 5000),
+        academy: num($('ye-academy')),
+        schoolEdu: num($('ye-school-edu')),
+        children: num($('ye-children')),
+        parentalMonthly: num($('ye-parental-monthly')),
+        parentalMonths: num($('ye-parental-months')),
+        hometown: num($('ye-hometown'))
+      });
+
+      setText('res-ye-total', money(r.totalCredit));
+      setText('res-ye-gross', money(r.gross * WON));
+      setText('res-ye-sub', '월세 ' + money(r.rentCredit) + ' · 학원비 ' + money(r.academyCredit) + ' · 자녀 ' + money(r.childCredit) + ' · 고향사랑 ' + money(r.homeCredit));
+
+      setText('res-ye-rent', money(r.rentCredit));
+      setText('res-ye-rent-self', money(r.rentCreditSelf) + (r.ownRentApplied > 0 ? ' (' + man(r.ownRentApplied) + ' × ' + pct(r.rentRateSelf * 100, 0) + ')' : ' (대상 아님)'));
+      setText('res-ye-rent-spouse', r.couple ? (money(r.rentCreditSpouse) + (r.spouseRentApplied > 0 ? ' (' + man(r.spouseRentApplied) + ' × ' + pct(r.rentRateSpouse * 100, 0) + ')' : ' (대상 아님)')) : '—');
+      setText('res-ye-rent-rate', r.rentRateSelf > 0 ? pct(r.rentRateSelf * 100, 0) : '—');
+      var rb = $('res-ye-rent-badge');
+      if (rb) {
+        if (r.rentSelf <= 0) { rb.className = 'badge warn'; rb.textContent = '월세 없음'; }
+        else if (r.gross <= 0 || r.gross > 8000) { rb.className = 'badge bad'; rb.textContent = '총급여 초과'; }
+        else if (r.couple && r.spouseGross > 8000) { rb.className = 'badge warn'; rb.textContent = '배우자 제외'; }
+        else if (r.couple) { rb.className = 'badge ok'; rb.textContent = '주말부부 각자 공제'; }
+        else { rb.className = 'badge ok'; rb.textContent = '월세 공제 대상'; }
+      }
+
+      setText('res-ye-academy', money(r.academyCredit));
+      setText('res-ye-academy-applied', man(r.academyApplied));
+      setText('res-ye-edu-room', man(r.eduRoom));
+      setText('res-ye-edu-total', man(r.eduTotal) + ' / 300만원');
+
+      setText('res-ye-child', money(r.childCredit));
+      setText('res-ye-child-detail', r.children + '명');
+
+      setText('res-ye-home', money(r.homeCredit));
+      setText('res-ye-home-income', money(r.homeIncome));
+      setText('res-ye-home-local', money(r.homeLocal));
+
+      setText('res-ye-parental-limit', man(r.parentalLimit));
+      setText('res-ye-parental-paid', man(r.parentalPaid));
+      setText('res-ye-parental-excess', r.parentalExcess > 0 ? man(r.parentalExcess) : '0만원');
+
+      var note = $('res-ye-note');
+      if (note) {
+        var parts = [];
+        if (r.couple) parts.push('주말부부로 <b>부부 합산 연 1,000만원</b> 한도를 적용하고, 넘는 금액은 배우자 몫에서 뺐습니다.');
+        if (r.gross > 8000) parts.push('<b>총급여 8,000만원 초과</b>라 월세액 세액공제 대상이 아닙니다.');
+        if (r.academy > r.academyApplied) parts.push('학원비는 학교 교육비와 합쳐 <b>자녀 1명당 연 300만원</b>까지만 공제됩니다.');
+        if (r.parentalExcess > 0) parts.push('기간별 비과세 한도를 넘는 <b>' + man(r.parentalExcess) + '</b>이 과세 대상입니다(고용보험 육아휴직급여는 전액 비과세).');
+        if (r.children > 0) parts.push('자녀 세액공제는 2026년 귀속 기준 <b>9세 이상</b>(2016년 이전 출생, 2017년생 제외) 자녀부터 대상입니다.');
+        parts.push('세액공제는 결정세액 한도 안에서만 적용되므로 실제 환급액은 달라질 수 있습니다.');
+        note.className = r.gross > 8000 ? 'note warn' : 'note';
+        note.innerHTML = parts.join(' ');
+      }
+    }
+
+    form.addEventListener('input', calc);
+    form.addEventListener('change', calc);
+    form.addEventListener('submit', function (e) { e.preventDefault(); calc(); });
+    calc();
+  }
+
+  /* ============================================================
+     6) 2027 기준 중위소득 & 복지 자격
+     ============================================================ */
+
+  var MEDIAN_2027 = [0, 2736042, 4480645, 5718091, 6929885, 8063019, 9129201, 10152665];
+  var MEDIAN_2026 = [0, 2564238, 4199292, 5359036, 6494738, 7556719, 8555952, 9515150];
+
+  function medianBase(year, size) {
+    var n = Math.max(1, Math.round(size || 1));
+    var arr = year === 2026 ? MEDIAN_2026 : MEDIAN_2027;
+    if (n <= 7) return arr[n];
+    var step = MEDIAN_2027[7] - MEDIAN_2027[6];   // 8인 이상은 7인 금액에 1명당 차액을 더함
+    return MEDIAN_2027[7] + (n - 7) * step;
+  }
+
+  function medianIncomeCalc(size, incomeWon) {
+    var n = Math.max(1, Math.round(size || 1));
+    var base = medianBase(2027, n);
+    var base2026 = medianBase(2026, n);
+    var income = Math.max(0, incomeWon || 0);
+    // 선정기준 금액은 원 단위로 반올림한다(예: 2027년 4인 주거급여 3,326,345원, 교육급여 3,464,943원)
+    var th = {
+      livelihood: Math.round(base * 0.32),
+      medical: Math.round(base * 0.40),
+      housing: Math.round(base * 0.48),
+      education: Math.round(base * 0.50),
+      youth60: Math.round(base * 0.60),
+      youth100: base
+    };
+    var youthStatus = income <= th.youth60 ? '60' : (income <= th.youth100 ? '100' : 'none');
+    return {
+      size: n, base: base, base2026: base2026, income: income,
+      ratio: base > 0 ? income / base * 100 : 0,
+      th: th,
+      livelihood: income <= th.livelihood, medical: income <= th.medical,
+      housing: income <= th.housing, education: income <= th.education,
+      youth: youthStatus,
+      livelihoodPay: income <= th.livelihood ? Math.max(0, th.livelihood - income) : 0
+    };
+  }
+
+  function initMedianIncome() {
+    var form = $('mi-form');
+    if (!form) return;
+
+    function calc() {
+      var sizeEl = $('mi-size');
+      var size = sizeEl ? parseFloat(sizeEl.value) : 4;
+      var income = Math.max(0, num($('mi-income'))) * WON;
+      var r = medianIncomeCalc(size, income);
+
+      setText('res-mi-pct', pct(r.ratio, 1));
+      setText('res-mi-base', money(r.base));
+      setText('res-mi-base-2026', money(r.base2026));
+      setText('res-mi-income', money(r.income));
+      setText('res-mi-sub', '2027년 ' + r.size + '인 가구 기준 중위소득 ' + money(r.base) + ' · 소득인정액 ' + money(r.income));
+      setWidth('res-mi-bar', r.ratio);
+      var bar = $('res-mi-bar');
+      if (bar && bar.parentNode) {
+        bar.parentNode.className = 'meter' + (r.ratio > 100 ? ' bad' : (r.ratio > 60 ? ' warn' : ''));
+      }
+      var mb = $('res-mi-badge');
+      if (mb) {
+        if (r.livelihood) { mb.className = 'badge ok'; mb.textContent = '생계급여 32% 이하'; }
+        else if (r.medical) { mb.className = 'badge ok'; mb.textContent = '의료급여 40% 이하'; }
+        else if (r.housing) { mb.className = 'badge ok'; mb.textContent = '주거급여 48% 이하'; }
+        else if (r.education) { mb.className = 'badge ok'; mb.textContent = '교육급여 50% 이하'; }
+        else if (r.youth !== 'none') { mb.className = 'badge warn'; mb.textContent = '청년월세 100% 이하'; }
+        else { mb.className = 'badge bad'; mb.textContent = '선정기준 초과'; }
+      }
+
+      function row(prefix, amount, ok) {
+        var b = $(prefix + '-badge');
+        if (b) { b.className = 'badge ' + (ok ? 'ok' : 'bad'); b.textContent = ok ? '대상' : '초과'; }
+        setText(prefix + '-amt', money(amount));
+        setText(prefix + '-gap', ok ? ('여유 ' + money(amount - r.income)) : ('초과 ' + money(r.income - amount)));
+      }
+      row('res-mi-live', r.th.livelihood, r.livelihood);
+      row('res-mi-med', r.th.medical, r.medical);
+      row('res-mi-hou', r.th.housing, r.housing);
+      row('res-mi-edu', r.th.education, r.education);
+
+      setText('res-mi-youth-amt', money(r.th.youth60) + ' / 개편 ' + money(r.th.youth100));
+      var yb = $('res-mi-youth-badge');
+      if (yb) {
+        if (r.youth === '60') { yb.className = 'badge ok'; yb.textContent = '60% 이내'; }
+        else if (r.youth === '100') { yb.className = 'badge warn'; yb.textContent = '개편 100% 이내'; }
+        else { yb.className = 'badge bad'; yb.textContent = '초과'; }
+      }
+      setText('res-mi-youth-gap', r.youth !== 'none' ? ('100% 기준 여유 ' + money(r.th.youth100 - r.income)) : ('초과 ' + money(r.income - r.th.youth100)));
+
+      setText('res-mi-live-pay', r.livelihood ? money(r.livelihoodPay) : '0원 (대상 아님)');
+
+      var note = $('res-mi-note');
+      if (note) {
+        var msg = '기준 중위소득은 <b>2026년 7월 29일 보건복지부고시 제2026-157호</b>로 확정되어 2027년 1월 1일부터 적용됩니다. 선택한 ' + r.size + '인 가구 기준선은 2026년 ' + money(r.base2026) + '에서 <b>' + money(r.base - r.base2026) + ' 인상</b>(+6.7%)됐습니다. ';
+        if (r.livelihood) msg += '생계급여는 선정기준에서 소득인정액을 뺀 차액을 채워 주므로 <b>월 ' + money(r.livelihoodPay) + '</b>이 예상 지급액입니다(부양의무자 기준 별도). ';
+        else msg += '소득인정액이 생계급여 기준(32%)을 넘습니다. 부양의무자 기준은 연 소득 1억 3,000만원·일반재산 12억원 초과 시 제외되며, 주거·교육급여에는 적용되지 않습니다. ';
+        msg += '청년월세 지원은 2027년부터 소득기준이 기준 중위소득 <b>60%→100%</b>로 확대 확정됐습니다(1인 청년 가구 기준, 원가구·재산 요건 별도).';
+        note.className = 'note';
+        note.innerHTML = msg;
+      }
+    }
+
+    form.addEventListener('input', calc);
+    form.addEventListener('change', calc);
+    form.addEventListener('submit', function (e) { e.preventDefault(); calc(); });
+    calc();
+  }
+
+  /* ============================================================
+     7) 2027 실수령액 · 연봉 (국민연금 10% · 장기요양 13.90%)
+     ============================================================ */
+
+  var NET_RATE = {
+    2026: { pension: 0.0475, health: 0.03595, ltcOfHealth: 0.9448 / 7.19, emp: 0.009 },
+    2027: { pension: 0.05, health: 0.03595, ltcOfHealth: 0.9994 / 7.19, emp: 0.009 }
+  };
+
+  function netPay(inp) {
+    inp = inp || {};
+    var mode = inp.mode === 'monthly' ? 'monthly' : 'annual';
+    var amount = Math.max(0, inp.amount || 0);          // 만원
+    var mealIn = Math.max(0, inp.meal || 0);            // 월 비과세 식대 (만원)
+    var deps = Math.max(1, Math.round(inp.deps || 1));
+    var year = inp.year === 2026 ? 2026 : 2027;
+    var rt = NET_RATE[year];
+
+    var annualGross = mode === 'annual' ? amount * WON : amount * WON * 12;
+    var monthlyGross = annualGross / 12;
+    var meal = Math.min(mealIn * WON, monthlyGross);
+    var taxableMonthly = Math.max(0, monthlyGross - meal);
+
+    var pensionBase = clamp(taxableMonthly, PENSION_BASE_MIN, PENSION_BASE_MAX);
+    var pension = Math.floor(pensionBase * rt.pension);
+    var health = Math.floor(taxableMonthly * rt.health / 10) * 10;
+    var ltc = Math.floor(health * rt.ltcOfHealth / 10) * 10;
+    var emp = Math.floor(taxableMonthly * rt.emp / 10) * 10;
+
+    var grossForTax = annualGross - meal * 12;
+    var labor = laborDeduction(grossForTax);
+    var personal = 1500000 * deps;
+    var pensionYear = pension * 12;
+    var healthYear = (health + ltc) * 12;
+    var taxBase = Math.max(0, grossForTax - labor - personal - pensionYear - healthYear);
+    var calcTax = incomeTax(taxBase);
+    var credit = earnedIncomeCredit(calcTax, grossForTax);
+    var decided = Math.max(0, calcTax - credit - 130000);
+    var local = decided * 0.1;
+    var monthlyTax = decided / 12;
+    var monthlyLocal = local / 12;
+    var insurance = pension + health + ltc + emp;
+    var totalDeduction = insurance + monthlyTax + monthlyLocal;
+    var net = monthlyGross - totalDeduction;
+
+    return {
+      year: year, mode: mode, amount: amount, mealInput: mealIn, deps: deps,
+      annualGross: annualGross, monthlyGross: monthlyGross, meal: meal, taxableMonthly: taxableMonthly,
+      pensionBase: pensionBase, pension: pension, health: health, ltc: ltc, emp: emp,
+      grossForTax: grossForTax, labor: labor, personal: personal, pensionYear: pensionYear,
+      healthYear: healthYear, taxBase: taxBase, calcTax: calcTax, credit: credit, decided: decided,
+      local: local, monthlyTax: monthlyTax, monthlyLocal: monthlyLocal, insurance: insurance,
+      totalDeduction: totalDeduction, net: net, netAnnual: net * 12,
+      deductionRatio: monthlyGross > 0 ? totalDeduction / monthlyGross * 100 : 0,
+      pensionRate: rt.pension, ltcOfHealth: rt.ltcOfHealth
+    };
+  }
+
+  function initNetPay() {
+    var form = $('netpay-form');
+    if (!form) return;
+
+    function calc() {
+      var modeEl = form.querySelector('input[name="np-mode"]:checked');
+      var mode = modeEl ? modeEl.value : 'annual';
+      var yearEl = form.querySelector('input[name="np-year"]:checked');
+      var year = yearEl && yearEl.value === '2026' ? 2026 : 2027;
+      var params = {
+        mode: mode,
+        amount: num($('np-amount')),
+        meal: num($('np-meal')),
+        deps: num($('np-deps'), 1),
+        year: year
+      };
+      var r = netPay(params);
+      if (r.annualGross <= 0) return;
+
+      setText('res-np-net', money(r.net));
+      setText('res-np-net-annual', money(r.netAnnual));
+      setText('res-np-gross-monthly', money(r.monthlyGross));
+      setText('res-np-gross-annual', money(r.annualGross));
+      setText('res-np-deduction', money(r.totalDeduction));
+      setText('res-np-ratio', pct(r.deductionRatio));
+      setText('res-np-pension', money(r.pension));
+      setText('res-np-health', money(r.health));
+      setText('res-np-ltc', money(r.ltc));
+      setText('res-np-emp', money(r.emp));
+      setText('res-np-tax', money(r.monthlyTax));
+      setText('res-np-local', money(r.monthlyLocal));
+      setText('res-np-insurance', money(r.insurance));
+      setText('res-np-taxable', money(r.taxableMonthly));
+      setText('res-np-meal', money(r.meal));
+      setText('res-np-deps', r.deps + '명');
+      setText('np-amount-label', mode === 'annual' ? '연봉 (세전, 만원)' : '월급 (세전, 만원)');
+
+      setText('res-np-year-badge', year === 2027 ? '2027년 요율' : '2026년 요율');
+      var yb = $('res-np-year-badge');
+      if (yb) yb.className = 'badge ' + (year === 2027 ? 'ok' : 'warn');
+      setText('res-np-pension-label', '국민연금 (' + (year === 2027 ? '5.0%' : '4.75%') + ')');
+      setText('res-np-ltc-label', '장기요양 (건보료의 ' + (year === 2027 ? '13.90%' : '13.14%') + ')');
+
+      var other = netPay({ mode: mode, amount: params.amount, meal: params.meal, deps: params.deps, year: year === 2027 ? 2026 : 2027 });
+      var r27 = year === 2027 ? r : other;
+      var r26 = year === 2026 ? r : other;
+      var dPension = r27.pension - r26.pension;
+      var dLtc = r27.ltc - r26.ltc;
+      var dNet = r26.net - r27.net;
+      var diff = $('res-np-diff');
+      if (diff) {
+        diff.className = 'note';
+        diff.innerHTML = '<b>2027년 요율(국민연금 10%·장기요양 13.90%)을 적용하면</b> 2026년 요율보다 국민연금이 월 ' + money(dPension) + ', 장기요양이 월 ' + money(dLtc) + ' 더 공제되어 월 실수령액이 <b>' + money(dNet) + ' 줄어듭니다.</b> (연 ' + money(dNet * 12) + ' 감소)';
+      }
+
+      var note = $('res-np-note');
+      if (note) {
+        note.className = 'note';
+        note.innerHTML = (year === 2027
+          ? '<b>2027년 요율</b>을 적용했습니다: 국민연금 총 10%(근로자 5.0%), 건강보험 7.19%(3.595% 동결), 장기요양 건보료의 13.90%(소득 대비 0.9994%), 고용보험 0.9%. 국민연금 기준소득월액 상한 659만원·하한 41만원(2026.7~2027.6)을 적용했습니다. '
+          : '<b>2026년 요율</b>을 적용했습니다: 국민연금 총 9.5%(근로자 4.75%), 건강보험 7.19%(3.595%), 장기요양 건보료의 13.14%, 고용보험 0.9%. ') +
+          '소득세는 근로소득공제·기본공제(' + r.deps + '명)·연금보험료공제·건강보험료 특별소득공제·표준세액공제를 반영한 <b>추정치</b>이며, 실제 공제액은 회사의 간이세액표·부양가족 구성·연말정산 결과에 따라 달라집니다.';
+      }
+    }
+
+    form.addEventListener('input', calc);
+    form.addEventListener('change', calc);
+    form.addEventListener('submit', function (e) { e.preventDefault(); calc(); });
+    calc();
+  }
+
+  /* ============================================================
      공통: 초기화 버튼
      ============================================================ */
   function initReset() {
@@ -440,11 +829,27 @@
     });
   }
 
+  var WishCalc = {
+    yearEndTax: yearEndTax,
+    medianBase: medianBase,
+    medianIncomeCalc: medianIncomeCalc,
+    netPay: netPay,
+    laborDeduction: laborDeduction,
+    incomeTax: incomeTax,
+    earnedIncomeCredit: earnedIncomeCredit
+  };
+  if (typeof window !== 'undefined') window.WishCalc = WishCalc;
+  if (typeof module !== 'undefined' && module.exports) module.exports = WishCalc;
+  if (typeof document === 'undefined') return;
+
   function boot() {
     initLoan();
     initTax();
     initSalary();
     initSavings();
+    initYearEndTax();
+    initMedianIncome();
+    initNetPay();
     initReset();
   }
 
